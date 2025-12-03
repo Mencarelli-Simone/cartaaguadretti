@@ -1,0 +1,117 @@
+\documentclass[a4paper, portrait]{article}
+
+\usepackage{blindtext}
+\usepackage{tikz}
+\usepackage[margin=0cm]{geometry} % Adjust margins as needed
+
+\usepackage{eso-pic}  % For adding stuff to every page
+\usepackage{graphicx} % To include images
+
+
+
+
+% Remove page numbers
+\pagestyle{empty}
+% point size
+\newcommand\ptsize{0.1}
+% Define the custom macro
+\newcommand{\customgrid}[2]{%
+    \begin{tikzpicture}
+
+        % magenta line
+         % \draw[magenta, dash pattern=on 2*\ptsize mm off 0.5cm - 2*\ptsize mm, dash phase=\ptsize mm] (0.25 cm, 0.25 cm) -- (0.25 cm, #2 cm);
+         % \draw[magenta, dash pattern=on \ptsize mm off 0.25cm - \ptsize mm, dash phase=0] (1 cm, -0 cm) -- (1 cm, #2 cm +0 cm);
+        % GRID
+        \foreach \x in {0,0.5,...,#1} {
+            \foreach \y in {0,0.5,...,#2} {
+                \fill (\x cm, \y cm) circle (\ptsize mm); % Radius is half the diameter
+            }
+        }
+        % top vertical divider
+        % \fill (#1*0.5 cm, #2 cm +0.1 cm) circle (\ptsize mm);
+        % \fill (#1*0 cm, #2 cm +0.1 cm) circle (\ptsize mm);
+        % \fill (#1 cm, #2 cm +0.1 cm) circle (\ptsize mm);
+        % % bottom vertical divider
+        % \fill (#1*0.5 cm, -0.1 cm) circle (\ptsize mm);
+        % \fill (#1*0 cm, -0.1 cm) circle (\ptsize mm);
+        % \fill (#1 cm, -0.1 cm) circle (\ptsize mm);
+        % right dividers
+        % \foreach \y in {0, 1/3 * #2, 2/3 * #2, #2 }{
+        %     %left
+        %     \fill (-0.1 cm, \y cm) circle (\ptsize mm);
+        %     % right
+        %     \fill (#1 cm + 0.1 cm, \y cm) circle (\ptsize mm);
+        % }
+    \end{tikzpicture}
+}
+% Define the macro to center the grid on the page
+\newcommand{\centeredgrid}[2]{%
+    \noindent\begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=center] at (current page.center) {
+            \customgrid{#1}{#2}
+        };
+    \end{tikzpicture}
+}
+
+\newcommand{\leftgrid}[2]{%
+    \noindent\begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=center] at ([xshift=-\paperwidth/4] current page.center) {
+            \customgrid{#1}{#2}
+        };
+    \end{tikzpicture}
+}
+
+\newcommand{\rightgrid}[2]{%
+    \noindent\begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=center] at ([xshift=\paperwidth/4] current page.center) {
+            \customgrid{#1}{#2}
+        };
+    \end{tikzpicture}
+}
+
+% Command to draw 7 points at the page median
+\newcommand{\medianpoints}{%
+    \begin{tikzpicture}[remember picture, overlay]
+        % Calculate the height of each section
+        \pgfmathsetmacro{\sectionHeight}{\paperheight/7}
+
+        % Place the points at the center of each section
+        \foreach \i in {0.4, 1, 2, 3, 4, 5, 6, 6.6} {
+            \fill ([yshift=\i*\sectionHeight-\paperheight/2] current page.center) circle (\ptsize mm);
+        }
+    \end{tikzpicture}
+}
+
+% Watermark command
+% #1 = image path
+% #2 = width
+% #3 = height
+\newcommand{\addwatermark}[3]{%
+    \AddToShipoutPictureBG*{%
+        \put(1cm,1cm){%
+            \includegraphics[width=#2,height=#3,keepaspectratio]{#1}%
+        }%
+    }%
+}
+
+
+% Example: add watermark to all pages
+\addwatermark{watermark.pdf}{1.5cm}{1.5cm}
+
+
+\begin{document}
+
+% Use the macro to create a grid of desired size
+% Arguments are width and height, e.g., 10cm by 10cm
+
+
+\centeredgrid{19.0}{27.5}\\
+
+\pagebreak
+\newpage
+\centeredgrid{19.0}{27.5}
+
+
+
+
+\end{document}`1
